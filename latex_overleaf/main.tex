@@ -1,0 +1,252 @@
+% Laporan Fisika Terapan - format MDPI Article Template.
+% Folder Definitions harus berasal dari template resmi MDPI dan tidak diubah.
+% Hasil numerik pada naskah ini bertanda SIMULASI/DATA SINTETIS; bukan hasil eksperimen fisik.
+
+\documentclass[sensors,article,submit,moreauthors]{Definitions/mdpi}
+
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,numbers=left,
+  numberstyle=\tiny,frame=single,columns=fullflexible,keepspaces=true}
+\newcommand{\isi}[1]{{\color{red}\textbf{[ISI: #1]}}}
+\newcommand{\simdata}{\textit{data sintetis}}
+
+\Title{Pemantauan Isi Tangki dan Deteksi Kebocoran Air Menggunakan Sensor Ultrasonik Berbasis Arduino}
+
+\Author{\isi{Nama Lengkap Penulis 1}\textsuperscript{1}, \isi{Nama Lengkap Penulis 2}\textsuperscript{1} and \isi{Nama Lengkap Penulis 3 jika ada}\textsuperscript{1,*}}
+\AuthorNames{\isi{Nama Penulis 1}, \isi{Nama Penulis 2} and \isi{Nama Penulis 3}}
+\address{\textsuperscript{1} \quad \isi{Program Studi, Fakultas, Universitas; e-mail}}
+\corres{Correspondence: \isi{e-mail penulis korespondensi}}
+
+\abstract{Kebocoran pada tangki air dapat dideteksi dari penurunan tinggi permukaan yang lebih cepat daripada pengosongan normal. Penelitian ini mengembangkan rancangan pemantauan berbasis Arduino Uno dan sensor ultrasonik HC-SR04, kemudian memvalidasi pipeline pengolahan data menggunakan model drainase Torricelli. Jarak sensor diubah menjadi tinggi air, sedangkan volume, debit, koefisien debit $C_d$, ketidakpastian, dan simulasi Runge--Kutta orde 4 dihitung dengan Python. Gnuplot digunakan untuk menghasilkan grafik tinggi--waktu, volume--waktu, dan debit--tinggi. Pada validasi numerik, digunakan 45 berkas sintetis dari sembilan kombinasi diameter lubang dan tinggi awal, dengan lima ulangan per kondisi. Untuk kondisi $h_0=20$ cm, nilai $C_d$ rata-rata model berada pada rentang 0.600112--0.600694 dengan ketidakpastian baku gabungan 0.002877--0.007448. Nilai-nilai tersebut hanya memvalidasi perangkat lunak dan bukan pengukuran eksperimen fisik. Data sensor nyata, kalibrasi, foto rangkaian, identitas penulis, dan parameter terukur harus ditambahkan sebelum laporan diklaim sebagai validasi eksperimental.}
+
+\keyword{tangki air; deteksi kebocoran; sensor ultrasonik HC-SR04; Arduino; hukum Torricelli; koefisien debit; ketidakpastian pengukuran}
+
+\begin{document}
+
+\section{Introduction}
+Air yang keluar melalui lubang pada tangki menyebabkan permukaan air turun. Apabila laju penurunan tersebut dipantau secara berkala, perubahan yang tidak sesuai dengan pengosongan normal dapat digunakan sebagai indikator kebocoran. Persamaan drainase tangki perlu memperhitungkan geometri tangki dan koefisien debit, karena bentuk lubang, kontraksi aliran, dan kondisi keluaran dapat membuat aliran aktual berbeda dari bentuk ideal hukum Torricelli \cite{joye2008}.
+
+Sensor ultrasonik menawarkan pengukuran jarak tanpa kontak langsung dengan air. Penggunaan sensor ultrasonik murah untuk pemantauan muka air telah divalidasi melalui perbandingan dengan pengamatan lapangan dan laboratorium \cite{gonzaga2020}. Implementasi HC-SR04 dan Arduino untuk pemantauan level air juga telah dilaporkan pada sistem tangki skala praktis \cite{aini2026}. Oleh karena itu, kombinasi HC-SR04, Arduino Uno, pemodelan Torricelli, dan pengolahan data terprogram sesuai untuk proyek Fisika Terapan ini.
+
+Tujuan proyek adalah membangun sistem pemantauan tinggi dan volume air, menguji logika alarm kebocoran, menentukan $C_d$ dari hubungan linier $\sqrt{h}$ terhadap waktu, serta membandingkan solusi analitik dan RK4. Kontribusi laporan ini adalah pemisahan yang tegas antara validasi software menggunakan data sintetis dan eksperimen fisik yang masih memerlukan data sensor nyata.
+
+\section{Materials and Methods}
+
+\subsection{Alur Kerja Proyek}
+Pekerjaan dimulai dengan merumuskan fenomena penurunan permukaan air pada tangki berpenampang tetap. Dari fenomena tersebut ditetapkan besaran yang diperlukan, yaitu waktu $t$, jarak sensor ke permukaan $d$, tinggi air di atas lubang $h$, luas penampang tangki $A$, luas lubang $a$, volume $V$, debit $Q$, dan koefisien debit $C_d$. Alur ini menghubungkan gejala fisis yang diamati dengan keluaran numerik yang dapat diuji.
+
+Tahap perancangan kemudian menerjemahkan besaran tersebut ke dalam tangki, HC-SR04, Arduino Uno, buzzer, serta lubang keluaran dengan diameter yang diketahui. Rangkaian diuji terlebih dahulu di Wokwi untuk memastikan pembacaan serial, struktur CSV, dan logika alarm. Wokwi digunakan sebagai simulator rangkaian dan tidak dianggap sebagai pengganti pengukuran hidrodinamika di laboratorium.
+
+Setelah struktur data ditetapkan, Arduino membaca jarak, mengubahnya menjadi tinggi air, menghitung volume dan debit perkiraan, serta menandai kejadian penurunan yang melewati ambang. Data mentah disimpan sebagai CSV dengan metadata kondisi. Python kemudian melakukan pemeriksaan format, penyaringan median, perhitungan besaran turunan, regresi untuk memperoleh $C_d$, simulasi RK4, evaluasi galat, serta perhitungan ketidakpastian. Gnuplot membaca berkas keluaran Python sehingga grafik dapat dibuat ulang tanpa menggambar secara manual.
+
+Validasi dilakukan pada dua tingkat. Tingkat pertama memeriksa konsistensi kode, model analitik, model piecewise setelah kebocoran tambahan, alarm persisten, dan konvergensi RK4 menggunakan data sintetis. Tingkat kedua, yang belum dapat dinyatakan selesai pada versi ini, adalah pengukuran fisik dengan kalibrasi sensor, ulangan independen, parameter geometri terukur, dan dokumentasi rangkaian. Pemisahan tersebut mencegah hasil model dilaporkan sebagai hasil eksperimen.
+
+\subsection{Alat, Parameter, dan Asumsi Model}
+Komponen rancangan terdiri atas tangki berpenampang tetap, Arduino Uno, HC-SR04, buzzer, penggaris, jangka sorong, dan lubang keluaran. Parameter model yang digunakan dalam validasi sintetis dirangkum pada Tabel~\ref{tab:param}. Nilai pada kolom terakhir adalah asumsi simulasi dan harus diganti dengan hasil pengukuran apabila eksperimen dilakukan.
+
+\begin{table}[H]
+\caption{Parameter model dan status penggunaannya. Nilai numerik pada baris simulasi bukan hasil pengukuran fisik.\label{tab:param}}
+\begin{tabularx}{\textwidth}{lCCC}
+\toprule
+\textbf{Besaran} & \textbf{Simbol} & \textbf{Nilai model} & \textbf{Status}\\
+\midrule
+Tinggi acuan ke pusat lubang & $H$ & 30 cm & asumsi simulasi\\
+Luas penampang tangki & $A$ & 300 cm$^2$ & asumsi simulasi\\
+Tinggi awal & $h_0$ & 10, 15, 20 cm & variasi sintetis\\
+Diameter lubang utama & $d_{\mathrm{lubang}}$ & 0.3, 0.5, 0.8 cm & variasi sintetis\\
+Koefisien debit masukan & $C_d$ & 0.60 & parameter model\\
+Kebocoran tambahan & $t_{\mathrm{bocor}}$ & 60 s & parameter model\\
+Diameter kebocoran tambahan & $d_{\mathrm{bocor}}$ & 0.8 cm & parameter model\\
+Percepatan gravitasi & $g$ & 981 cm/s$^2$ & satuan cgs\\
+Interval sampel & $\Delta t$ & 5 s & konfigurasi simulasi\\
+Ambang alarm & $\Delta h_{\mathrm{batas}}$ & 0.5 cm & konfigurasi simulasi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Model Fisis}
+Dengan $H$ sebagai jarak sensor ke pusat lubang dan $d$ sebagai jarak sensor ke permukaan air, tinggi air di atas lubang dan volume air dituliskan sebagai
+\begin{equation}
+h=H-d, \qquad V=Ah.
+\label{eq:hV}
+\end{equation}
+Debit yang diperoleh dari perubahan tinggi dihitung dengan
+\begin{equation}
+Q_{\mathrm{eksp}}=-A\frac{dh}{dt},
+\label{eq:Qeksp}
+\end{equation}
+sedangkan bentuk Torricelli dengan koefisien debit adalah
+\begin{equation}
+Q_{\mathrm{model}}=C_d a\sqrt{2gh},
+\label{eq:Qteori}
+\end{equation}
+dengan $a$ luas lubang. Penggabungan kedua persamaan menghasilkan
+\begin{equation}
+\frac{dh}{dt}=-\frac{C_d a}{A}\sqrt{2gh}
+\label{eq:ode}
+\end{equation}
+dan solusi pada satu segmen dengan parameter tetap
+\begin{equation}
+\sqrt{h}=\sqrt{h_0}-\frac{C_d a}{A}\sqrt{\frac{g}{2}}t.
+\label{eq:sqrth}
+\end{equation}
+Jika kemiringan regresi grafik $\sqrt{h}$ terhadap $t$ adalah $k$, maka
+\begin{equation}
+C_d=\frac{A}{a}\sqrt{\frac{2}{g}}|k|.
+\label{eq:Cd}
+\end{equation}
+Pada model piecewise, luas efektif berubah setelah $t_{\mathrm{bocor}}$ karena lubang utama dan kebocoran tambahan bekerja bersama. Fit $C_d$ dilakukan pada segmen sebelum kebocoran tambahan agar parameter tidak tercampur dengan perubahan kondisi aliran.
+
+\subsection{Perangkat Keras dan Akuisisi Data}
+HC-SR04 dihubungkan ke Arduino Uno dengan VCC ke 5 V, GND ke GND, TRIG ke pin 9, dan ECHO ke pin 10. Buzzer dihubungkan ke pin 8 dan GND. Jarak dihitung dari lebar pulsa ECHO menggunakan $d=\Delta t_{\mathrm{echo}}(0.0343/2)$ cm apabila $\Delta t_{\mathrm{echo}}$ dinyatakan dalam mikrodetik. Keluaran serial versi final menggunakan kolom \texttt{waktu\_s,tinggi\_cm,volume\_L,debit\_mL\_s,bocor,alarm\_status}.
+
+Status \texttt{bocor} menandai event pada interval saat penurunan melewati ambang. Status \texttt{alarm\_status} dibuat persisten setelah dua event berturut-turut terkonfirmasi, sehingga satu pembacaan menyimpang tidak langsung menjadi alarm tetap. Nilai waktu tunggu sensor dan batas penurunan harus dikalibrasi kembali pada alat fisik.
+
+\subsection{Simulasi Wokwi dan Pengolahan Python}
+Simulasi Wokwi digunakan untuk menguji hubungan pin, keluaran serial, dan logika buzzer. Karena Wokwi tidak memodelkan permukaan air dan aliran melalui lubang secara lengkap, data hidrodinamika pada validasi ini dibuat oleh generator sintetis berbasis Persamaan~\ref{eq:ode}. Dengan demikian, label \simdata{} dipertahankan pada grafik, tabel, dan pembahasan.
+
+Python membaca metadata setiap CSV, menerapkan median bergulir untuk mengurangi derau, menghitung volume dan debit, lalu melakukan regresi pada segmen sebelum kebocoran. Data dibagi menjadi bagian latih dan uji. Model RK4 digunakan untuk membandingkan penyelesaian numerik dengan solusi analitik piecewise. Galat relatif dihitung sebagai
+\begin{equation}
+\varepsilon=\frac{|h_{\mathrm{model}}-h_{\mathrm{rujukan}}|}{|h_{\mathrm{rujukan}}|}\times100\%,
+\label{eq:galat}
+\end{equation}
+dengan titik yang penyebutnya mendekati nol dikeluarkan dari evaluasi.
+
+Gnuplot membaca keluaran \texttt{*\_ht.dat}, \texttt{*\_vt.dat}, dan \texttt{*\_qh\_*.dat}. Script yang digunakan disimpan pada \texttt{kode/grafik.gp}; keluaran PDF pada folder \texttt{grafik/} dipakai untuk menunjukkan bahwa visualisasi dapat direproduksi.
+
+\subsection{Ketidakpastian}
+Ketidakpastian tipe A dari $n$ ulangan dihitung sebagai $u_A=s/\sqrt{n}$, sedangkan komponen tipe B berasal dari resolusi atau akurasi alat. Keduanya digabungkan sebagai
+\begin{equation}
+u_c=\sqrt{u_A^2+u_B^2}.
+\label{eq:uc}
+\end{equation}
+Untuk tangki silinder dengan $V=(\pi D^2/4)h$, propagasi orde pertama dapat ditulis
+\begin{equation}
+\frac{u_V}{V}=\sqrt{\left(2\frac{u_D}{D}\right)^2+\left(\frac{u_h}{h}\right)^2}.
+\label{eq:uV}
+\end{equation}
+Pendekatan tipe A dan tipe B untuk pengukuran aliran melalui orifice dibahas dalam kerangka ketidakpastian pengukuran oleh Golijanek-Jędrzejczyk et al. \cite{golijanek2017}. Pada eksperimen fisik, distribusi komponen tipe B, resolusi, akurasi sensor, dan faktor cakupan harus ditetapkan dari spesifikasi alat serta prosedur kalibrasi yang benar-benar digunakan.
+
+\section{Results}
+\subsection{Cakupan Validasi Software}
+Validasi menggunakan 45 CSV sintetis, yaitu sembilan kombinasi diameter lubang dan tinggi awal dengan lima ulangan per kombinasi. Pengujian menunjukkan bahwa metadata per berkas terbaca, model piecewise Python konsisten dengan generator, alarm persisten tidak kembali ke keadaan nonalarm setelah konfirmasi, dan solusi RK4 mendekati solusi analitik ketika langkah waktu diperkecil. Hasil ini menyatakan bahwa pipeline komputasi berjalan sesuai rancangan; hasil ini tidak menyatakan bahwa sensor fisik telah tervalidasi.
+
+\subsection{Koefisien Debit Sintetis}
+Tabel~\ref{tab:cd} menampilkan satu irisan kondisi, yaitu $h_0=20$ cm, dari sembilan kelompok sintetis. Simpangan baku adalah simpangan antarulangan, $u_A$ adalah ketidakpastian tipe A antarulangan, $u_B$ adalah komponen geometri, dan $u_c$ adalah gabungan baku. Semua angka adalah keluaran model.
+
+\begin{table}[H]
+\caption{Koefisien debit pada $h_0=20$ cm berdasarkan lima ulangan sintetis per diameter.\label{tab:cd}}
+\begin{tabularx}{\textwidth}{lCCCCC}
+\toprule
+\textbf{$d_{\mathrm{lubang}}$ (cm)} & \textbf{$C_d$ rata-rata} & \textbf{$s$} & \textbf{$u_A$} & \textbf{$u_B$} & \textbf{$u_c$}\\
+\midrule
+0.3 & 0.600694 & 0.009726 & 0.004350 & 0.006046 & 0.007448\\
+0.5 & 0.600260 & 0.003584 & 0.001603 & 0.003893 & 0.004210\\
+0.8 & 0.600112 & 0.001494 & 0.000668 & 0.002799 & 0.002877\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Rentang nilai $C_d$ yang sempit merupakan konsekuensi dari generator yang menggunakan parameter masukan $C_d=0.60$ dan noise terkontrol. Oleh sebab itu, kedekatan terhadap 0.60 tidak boleh ditafsirkan sebagai pengukuran koefisien debit benda nyata.
+
+\subsection{Galat Model, Alarm, dan Konvergensi}
+Pada contoh ulangan pertama untuk $d_{\mathrm{lubang}}=0.3$ cm dan $h_0=10$ cm, galat rata-rata pada data uji adalah 0.140\% untuk simulasi RK4 dan 0.156\% untuk model teori langsung. Galat maksimum masing-masing 0.228\% dan 0.302\%, dengan RMSE tinggi 0.014529 cm dan 0.017656 cm. Alarm pertama terkonfirmasi pada $t=70$ s, yaitu setelah dua event pada interval sampling 5 s mengikuti kebocoran tambahan pada $t=60$ s.
+
+\begin{table}[H]
+\caption{Konvergensi RK4 terhadap solusi analitik pada contoh ulangan pertama. Nilai bersumber dari data sintetis.\label{tab:rk4}}
+\begin{tabularx}{\textwidth}{CCC}
+\toprule
+\textbf{Langkah maksimum (s)} & \textbf{Galat maksimum (cm)} & \textbf{RMSE (cm)}\\
+\midrule
+1.00 & 0.022067724 & 0.009937748\\
+0.50 & 0.011033862 & 0.004969605\\
+0.10 & 0.002206772 & 0.000994038\\
+0.05 & $1.48\times10^{-11}$ & $2.33\times10^{-12}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Visualisasi Gnuplot}
+Gambar~\ref{fig:ht}--\ref{fig:qh} merupakan keluaran Gnuplot dari data sintetis. Grafik ditampilkan untuk memeriksa bentuk kurva dan konsistensi satuan. Untuk naskah eksperimen final, berkas tersebut harus diganti dengan grafik yang diberi label kondisi nyata, nomor ulangan, ketidakpastian, dan metadata pengukuran.
+
+\begin{figure}[H]
+\includegraphics[width=\linewidth]{grafik/data_sintetis_ht}
+\caption{Tinggi air $h$ terhadap waktu $t$ pada validasi sintetis; grafik bukan hasil eksperimen fisik.\label{fig:ht}}
+\end{figure}
+\begin{figure}[H]
+\includegraphics[width=\linewidth]{grafik/data_sintetis_vt}
+\caption{Volume air $V$ terhadap waktu $t$ pada validasi sintetis; grafik bukan hasil eksperimen fisik.\label{fig:vt}}
+\end{figure}
+\begin{figure}[H]
+\includegraphics[width=\linewidth]{grafik/data_sintetis_qh}
+\caption{Debit $Q$ terhadap tinggi $h$ pada validasi sintetis; grafik bukan hasil eksperimen fisik.\label{fig:qh}}
+\end{figure}
+
+\subsection{Status Eksperimen Fisik}
+Data sensor nyata belum tersedia pada paket ini. Karena itu, tidak ada klaim mengenai akurasi HC-SR04 terhadap penggaris, keberhasilan alarm pada kebocoran nyata, nilai $C_d$ benda uji, atau ketidakpastian eksperimen. Bagian ini harus diisi setelah tersedia CSV serial asli, foto atau skema rangkaian yang benar-benar digunakan, hasil kalibrasi, dimensi terukur, serta sedikitnya lima ulangan independen per kondisi yang disetujui dosen.
+
+\section{Discussion}
+Validasi sintetis memperlihatkan bahwa pemisahan antara segmen sebelum kebocoran dan segmen setelah kebocoran dapat diterapkan secara konsisten. Model RK4 menunjukkan penurunan galat ketika langkah waktu dikurangi, sedangkan galat kecil pada contoh uji terutama merefleksikan kesesuaian data generator dengan model yang diuji. Temuan ini mendukung penggunaan pipeline untuk pemeriksaan software, tetapi belum cukup untuk menyimpulkan kinerja sistem fisik.
+
+Nilai $C_d$ sekitar 0.60 pada Tabel~\ref{tab:cd} merupakan parameter yang sengaja diberikan kepada generator. Pada alat nyata, $C_d$ dapat dipengaruhi oleh bentuk tepi lubang, ketebalan dinding, kontraksi vena, posisi lubang, kedalaman air, dan kondisi aliran. Analisis drainase tangki menekankan bahwa persamaan ideal perlu dibandingkan dengan perilaku aktual dan asumsi geometri diperiksa \cite{joye2008}. Ketidakpastian debit juga dapat didominasi oleh diameter lubang dan turunan numerik tinggi, bukan hanya noise sensor \cite{golijanek2017}.
+
+Sensor ultrasonik dapat mengalami bias akibat pantulan, posisi tidak tegak lurus, riak permukaan, batas jarak, dan lingkungan akustik. Literatur pemantauan muka air berbasis ultrasonik menunjukkan pentingnya validasi terhadap metode rujukan \cite{gonzaga2020}; laporan implementasi HC-SR04 juga perlu dibaca sebagai acuan rancangan, bukan sebagai jaminan akurasi untuk tangki yang digunakan di sini \cite{aini2026}. Pada sistem alarm, ambang 0.5 cm dan dua event berturut-turut mengurangi alarm palsu sesaat, tetapi dapat terlambat mendeteksi kebocoran yang sangat lambat. Parameter tersebut harus ditentukan dari kalibrasi dan tujuan keselamatan air.
+
+\section{Conclusions}
+Pipeline Arduino--Python--Gnuplot untuk pemantauan tangki telah disusun dan diuji menggunakan 45 berkas sintetis. Model sintetis menghasilkan $C_d$ sekitar 0.60, evaluasi galat, ketidakpastian, alarm persisten, serta konvergensi RK4 yang konsisten dengan parameter generator. Kesimpulan tersebut terbatas pada validasi numerik dan software. Eksperimen fisik belum dapat dinyatakan valid sampai data sensor nyata, kalibrasi, dokumentasi rangkaian, parameter terukur, dan ulangan independen dimasukkan ke dalam Results.
+
+\authorcontributions{\isi{Isi sesuai kontribusi nyata tiap anggota menggunakan istilah CRediT, misalnya conceptualization, methodology, software, validation, writing}.}
+\funding{This research received no external funding.}
+\institutionalreview{Not applicable.}
+\informedconsent{Not applicable.}
+\dataavailability{Kode dan artefak validasi sintetis tersedia pada folder proyek lokal, termasuk \texttt{wokwi\_tangki/}, \texttt{python\_tangki/}, dan \texttt{gnuplot\_tangki/}. Data eksperimen fisik belum tersedia dan harus ditambahkan setelah akuisisi.}
+\acknowledgments{\isi{Isi bila ada pihak yang membantu penyediaan alat atau pengambilan data}.}
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\appendixtitles{no}
+\appendixstart
+\appendix
+\section[Listing Program]{Listing Program}
+Kode berikut disertakan agar pipeline dapat diperiksa dan dijalankan ulang. Parameter simulasi dan penanda sintetis harus dipertahankan ketika kode dipakai tanpa data sensor nyata.
+
+\subsection[Program Arduino]{Program Arduino (\texttt{sketch.ino})}
+\IfFileExists{kode/sketch.ino}{\lstinputlisting[language=C++]{kode/sketch.ino}}{\isi{File kode/sketch.ino belum tersedia}}
+
+\subsection[Skrip Python]{Skrip Python (\texttt{pengolahan.py})}
+\IfFileExists{kode/pengolahan.py}{\lstinputlisting[language=Python]{kode/pengolahan.py}}{\isi{File kode/pengolahan.py belum tersedia}}
+
+\subsection[Script Gnuplot]{Script Gnuplot (\texttt{grafik.gp})}
+\IfFileExists{kode/grafik.gp}{\lstinputlisting{kode/grafik.gp}}{\isi{File kode/grafik.gp belum tersedia}}
+
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\begin{thebibliography}{999}
+\bibitem{joye2008}
+Joye, D.D.; Barrett, B.C. The Tank Drainage Problem Revisited: Do These Equations Actually Work? \textit{The Canadian Journal of Chemical Engineering} \textbf{2008}, \textit{81}, 1052--1057. https://doi.org/10.1002/CJCE.5450810516.
+
+\bibitem{gonzaga2020}
+Gonzaga, B.A.; Alves, D.C.L.; Albuquerque, M.G.; Espinoza, J.M.A.; Almeida, L.P.; Weschenfelder, J. Development of a Low-cost Ultrasonic Sensor for Groundwater Monitoring in Coastal Environments: Validation using Field and Laboratory Observations. \textit{Journal of Coastal Research} \textbf{2020}, \textit{95}, 1001--1005. https://doi.org/10.2112/SI95-195.1.
+
+\bibitem{aini2026}
+Aini, N.; Biabdillah, F.; Wajiansyah, A. Rancang Bangun Alat Monitoring Level Air Toren Berbasis Arduino Uno R3 dan HC-SR04. \textit{JUPTI} \textbf{2026}, \textit{5}. https://doi.org/10.55606/jupti.v5i1.6549.
+
+\bibitem{golijanek2017}
+Golijanek-Jędrzejczyk, A.; Świsulski, D.; Hanus, R.; Zych, M.; Petryka, L. Estimating the Uncertainty of the Liquid Mass Flow Using the Orifice Plate. \textit{EPJ Web of Conferences} \textbf{2017}, \textit{143}, 02030. https://doi.org/10.1051/EPJCONF/201714302030.
+\end{thebibliography}
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}
