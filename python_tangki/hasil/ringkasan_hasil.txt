@@ -1,0 +1,21 @@
+*** DATA SINTETIS (hasil model) - BUKAN DATA EKSPERIMEN. Jangan dipakai sebagai hasil laporan. ***
+
+PARAMETER (ASUMSI - ganti dengan hasil ukur):
+  H_cm = 30.0
+  D_tangki_cm = 19.544100476116796
+  d_lubang_cm = 0.3
+  Cd_teori = 0.6
+  res_penggaris_cm = 0.1
+  res_jangka_cm = 0.005
+  akurasi_sensor_cm = 0.3
+  A_tangki = 300.00 cm2, a_lubang = 0.07069 cm2
+
+Berkas data_sintetis.csv: fit pada t=5-60 s, latih=7 uji=5
+  Cd (latih) = 0.5905  | Cd (semua segmen) = 0.5918
+  galat h uji, simulasi : rata2 0.38%  maks 0.75%
+  galat h uji, teori    : rata2 0.42%  maks 0.84%
+  u_h: A=0.057 cm, B=0.176 cm, gabungan=0.185 cm
+  alarm bocor pertama pada t = 65.0 s
+
+Cd gabungan (n=1): 0.5905; uA=0.0374; uB=0.0059; uc=0.0379
+  catatan: 1 ulangan: uA dari galat baku kemiringan regresi; ulangi >= 5 kali untuk uA = s/sqrt(n)

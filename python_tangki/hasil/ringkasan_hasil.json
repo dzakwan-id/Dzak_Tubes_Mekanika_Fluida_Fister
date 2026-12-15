@@ -1,0 +1,57 @@
+{
+  "parameter_ASUMSI": {
+    "H_cm": 30.0,
+    "D_tangki_cm": 19.544100476116796,
+    "d_lubang_cm": 0.3,
+    "Cd_teori": 0.6,
+    "res_penggaris_cm": 0.1,
+    "res_jangka_cm": 0.005,
+    "akurasi_sensor_cm": 0.3,
+    "A_tangki_cm2": 300.0,
+    "a_lubang_cm2": 0.07068583470577035,
+    "g_cm_s2": 981.0
+  },
+  "ulangan": [
+    {
+      "berkas": "data_sintetis.csv",
+      "sintetis": true,
+      "n_baris": 40,
+      "segmen_fit_t_s": [
+        5.0,
+        60.0
+      ],
+      "n_latih": 7,
+      "n_uji": 5,
+      "k_sqrt_cm_per_s": 0.0030815306884117437,
+      "u_k": 0.00019533356577215906,
+      "Cd_fit_latih": 0.5905216916653397,
+      "Cd_fit_semua_segmen": 0.5917901011195322,
+      "uA_Cd_regresi": 0.03743227615177518,
+      "uB_Cd_geometri": 0.005944041247731421,
+      "galat_uji_sim_persen": {
+        "rata2": 0.37522521301872624,
+        "maks": 0.7505851501372593,
+        "RMSE_cm": 0.08945307634918018
+      },
+      "galat_uji_teori_persen": {
+        "rata2": 0.4213633777288538,
+        "maks": 0.841358931196965,
+        "RMSE_cm": 0.10188759268054735
+      },
+      "u_h_cm": {
+        "tipe_A_1_pembacaan": 0.05692276754692713,
+        "tipe_B": 0.1755942292142123,
+        "gabungan": 0.18459018066661842
+      },
+      "alarm_bocor_pertama_s": 65.0
+    }
+  ],
+  "Cd_gabungan": {
+    "n": 1,
+    "rata2": 0.5905216916653397,
+    "uA": 0.03743227615177518,
+    "uB": 0.005944041247731421,
+    "uc": 0.03790127866256612,
+    "catatan": "1 ulangan: uA dari galat baku kemiringan regresi; ulangi >= 5 kali untuk uA = s/sqrt(n)"
+  }
+}
