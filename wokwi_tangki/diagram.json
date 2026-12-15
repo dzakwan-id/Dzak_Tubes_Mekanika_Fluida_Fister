@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "author": "Kelompok Fister - [ISI NAMA]",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic1", "top": -142.5, "left": 130.3, "attrs": { "distance": "10" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": -112.8, "left": -75, "attrs": { "volume": "0.1" } }
+  ],
+  "connections": [
+    [ "uno:5V", "ultrasonic1:VCC", "red", [ "v38.3", "h92.2" ] ],
+    [ "uno:GND.1", "ultrasonic1:GND", "black", [ "v-19.2", "h110" ] ],
+    [ "uno:9", "ultrasonic1:TRIG", "green", [ "v-28.8", "h50" ] ],
+    [ "uno:10", "ultrasonic1:ECHO", "blue", [ "v-38.4", "h60" ] ],
+    [ "uno:8", "bz1:2", "orange", [ "v-48", "h-60" ] ],
+    [ "uno:GND.1", "bz1:1", "black", [ "v-57.6", "h-80" ] ]
+  ],
+  "dependencies": {}
+}
